@@ -1,0 +1,23 @@
+{
+  "name": "endAP ESP32 Firmware",
+  "version": "v1.0.22",
+  "chip": "ESP32",
+  "merged_bin": "endap-esp32-wroom-v1.0.22-merged.bin",
+  "ota_bin": "endap-esp32-wroom-v1.0.22-ota.bin",
+  "size_bytes": 1733584,
+  "sha256": "F1A7F3F0CCBFDAEBC2BF5E385E261431820EE184EF81209B615D5DCBF1DDA789",
+  "ota_size_bytes": 1471440,
+  "ota_sha256": "C5C456835D96F4759AAE8E6C8E65F597F7871CADF1D266C53E139FEA51E0B3AB",
+  "boards": [
+    {
+      "id": "esp32-wroom",
+      "name": "ESP32 WROOM-32 (4MB · Board-Agnostic)",
+      "chip": "ESP32",
+      "version": "v1.0.22",
+      "merged_bin": "endap-esp32-wroom-v1.0.22-merged.bin",
+      "ota_bin": "endap-esp32-wroom-v1.0.22-ota.bin",
+      "size_bytes": 1733584,
+      "sha256": "F1A7F3F0CCBFDAEBC2BF5E385E261431820EE184EF81209B615D5DCBF1DDA789"
+    }
+  ]
+}

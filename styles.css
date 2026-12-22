@@ -99,6 +99,21 @@ select, input[type="text"] {
   font-size: 14px;
 }
 .meta-row { margin-top: 10px; font-size: 12px; color: var(--muted); }
+.compat-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.compat-ok { color: var(--accent); font-weight: 600; }
+.compat-no { color: #f87171; font-weight: 600; }
+html[data-theme="light"] .compat-no { color: #b91c1c; }
 .checkbox-row {
   display: flex;
   align-items: center;

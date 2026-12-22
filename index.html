@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>endAP Web Flasher</title>
+  <title>endAP Web Flasher — ESP32</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -16,6 +16,7 @@
       </div>
     </div>
     <div class="topbar-actions">
+      <a href="#install-guide" class="btn btn-secondary btn-sm nav-pill" data-i18n="guideJump">Guia de Instalação</a>
       <select id="langSelect" aria-label="Idioma">
         <option value="pt">PT-BR</option>
         <option value="en">EN</option>
@@ -67,6 +68,110 @@
         <button id="clearLogBtn" class="btn btn-secondary btn-sm" type="button" data-i18n="clearLogBtn">Limpar</button>
       </div>
       <pre id="logOutput" class="log-output"></pre>
+    </section>
+
+    <!-- Interactive Multilingual Installation Guide -->
+    <section id="install-guide" class="card guide-section">
+      <div class="guide-head">
+        <div>
+          <h2 data-i18n="guideTitle">Guia passo a passo — Instalação e 1ª conexão</h2>
+          <p class="hint" style="margin-bottom:0;" data-i18n="guideSubtitle">Escolha o seu método de gravação ou baixe o Guia Rápido em PDF para imprimir e compartilhar.</p>
+        </div>
+      </div>
+
+      <div class="pdf-bar">
+        <span class="pdf-label" data-i18n="pdfBarLabel">Baixar Guia Rápido (PDF A4):</span>
+        <div class="pdf-links">
+          <a class="btn btn-secondary btn-sm" href="./guides/endap-esp32-guide-pt.pdf" target="_blank" rel="noopener">PDF PT-BR</a>
+          <a class="btn btn-secondary btn-sm" href="./guides/endap-esp32-guide-en.pdf" target="_blank" rel="noopener">PDF EN</a>
+          <a class="btn btn-secondary btn-sm" href="./guides/endap-esp32-guide-es.pdf" target="_blank" rel="noopener">PDF ES</a>
+        </div>
+      </div>
+
+      <div class="flow-svg-wrap" aria-hidden="true">
+        <svg viewBox="0 0 740 88" width="100%" xmlns="http://www.w3.org/2000/svg" class="flow-svg">
+          <defs>
+            <marker id="flowArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" class="flow-arrow-fill"/>
+            </marker>
+          </defs>
+          <rect x="6" y="10" width="218" height="68" rx="10" class="flow-node flow-node-primary"/>
+          <text x="115" y="34" text-anchor="middle" class="flow-step-num" data-i18n="flow1Title">1. GRAVAR USB</text>
+          <text x="115" y="54" text-anchor="middle" class="flow-step-sub" data-i18n="flow1Sub">Android OTG ou PC Chrome/Edge</text>
+
+          <line x1="226" y1="44" x2="256" y2="44" class="flow-line" marker-end="url(#flowArr)"/>
+
+          <rect x="261" y="10" width="218" height="68" rx="10" class="flow-node flow-node-accent"/>
+          <text x="370" y="34" text-anchor="middle" class="flow-step-num" data-i18n="flow2Title">2. CONECTAR WI-FI</text>
+          <text x="370" y="54" text-anchor="middle" class="flow-step-sub" data-i18n="flow2Sub">ENDAP-XXXXXX · 192.168.4.1</text>
+
+          <line x1="481" y1="44" x2="511" y2="44" class="flow-line" marker-end="url(#flowArr)"/>
+
+          <rect x="516" y="10" width="218" height="68" rx="10" class="flow-node">
+            <title>Ladder, HMI, GPIO &amp; OTA</title>
+          </rect>
+          <text x="625" y="34" text-anchor="middle" class="flow-step-num" data-i18n="flow3Title">3. TESTAR &amp; OTA</text>
+          <text x="625" y="54" text-anchor="middle" class="flow-step-sub" data-i18n="flow3Sub">Q0.7 (GPIO2) · Mapa de GPIOs</text>
+        </svg>
+      </div>
+
+      <div class="tablist" role="tablist" aria-label="Métodos de instalação">
+        <button id="tabBtnAndroid" class="tab-btn active" role="tab" type="button" aria-selected="true" aria-controls="tabPanelAndroid" data-i18n="tabAndroid">Android (USB-OTG)</button>
+        <button id="tabBtnPc" class="tab-btn" role="tab" type="button" aria-selected="false" aria-controls="tabPanelPc" data-i18n="tabPc">PC (Web Flasher)</button>
+        <button id="tabBtnOta" class="tab-btn" role="tab" type="button" aria-selected="false" aria-controls="tabPanelOta" data-i18n="tabOta">Wi-Fi, 1º Teste &amp; OTA</button>
+      </div>
+
+      <div id="tabPanelAndroid" class="tab-panel active" role="tabpanel" aria-labelledby="tabBtnAndroid">
+        <ol id="stepsAndroid" class="guide-steps"></ol>
+        <div class="callout callout-info" data-i18n="androidTip"></div>
+      </div>
+
+      <div id="tabPanelPc" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnPc">
+        <ol id="stepsPc" class="guide-steps"></ol>
+        <div class="callout callout-warn" data-i18n="pcBootTip"></div>
+        <div class="drivers-row">
+          <span data-i18n="driversLabel">Drivers Windows (se a porta COM não aparecer):</span>
+          <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers" target="_blank" rel="noopener">Silicon Labs CP210x</a>
+          <span>•</span>
+          <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html" target="_blank" rel="noopener">WCH CH340</a>
+        </div>
+      </div>
+
+      <div id="tabPanelOta" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnOta">
+        <div class="creds-grid">
+          <div><span class="cred-k" data-i18n="credSsidLabel">Rede Wi-Fi</span><code>ENDAP-XXXXXX</code></div>
+          <div><span class="cred-k" data-i18n="credPassLabel">Senha padrão</span><code>12345678</code></div>
+          <div><span class="cred-k" data-i18n="credIpLabel">IP fixo</span><code>192.168.4.1</code></div>
+          <div><span class="cred-k" data-i18n="credTestLabel">1º teste (sem fios)</span><code>Q0.7 / GPIO2</code></div>
+        </div>
+        <ol id="stepsOta" class="guide-steps"></ol>
+        <div class="callout callout-info" data-i18n="otaTip"></div>
+      </div>
+
+      <details class="accordion">
+        <summary data-i18n="pinoutTitle">Mapa padrão de GPIOs (ESP32 WROOM-32 · Board-Agnostic)</summary>
+        <div class="accordion-body">
+          <div class="table-wrap">
+            <table class="pin-table">
+              <thead>
+                <tr>
+                  <th data-i18n="colType">Tipo</th>
+                  <th data-i18n="colAddr">Endereço</th>
+                  <th>GPIO</th>
+                  <th data-i18n="colFunc">Função Padrão</th>
+                </tr>
+              </thead>
+              <tbody id="pinoutBody"></tbody>
+            </table>
+          </div>
+          <p class="reserved-note" data-i18n="reservedNote"></p>
+        </div>
+      </details>
+
+      <details class="accordion">
+        <summary data-i18n="faqTitle">Solução rápida de problemas (Troubleshooting)</summary>
+        <div class="accordion-body" id="faqList"></div>
+      </details>
     </section>
   </main>
 

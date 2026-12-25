@@ -414,7 +414,25 @@ function updateSelectedBoard() {
   els.firmwareMeta.textContent = `Chip: ${b.chip || 'ESP32'} • Size: ${mb} • SHA-256: ${(b.sha256 || '').slice(0, 16)}...`;
 }
 
+let connecting = false;
 async function connectUsb() {
+  if (connecting || esploader) { log('Already connecting/connected.'); return; }
+  connecting = true;
+  els.connectBtn.disabled = true;
+  try {
+    await connectUsbInner();
+  } catch (e) {
+    // Limpa estado parcial para permitir nova tentativa limpa
+    try { if (transport) await transport.disconnect(); } catch (_) {}
+    transport = null; esploader = null; serialPort = null;
+    els.connectBtn.disabled = false;
+    throw e;
+  } finally {
+    connecting = false;
+  }
+}
+
+async function connectUsbInner() {
   const serialApi = await getSerialInterface();
   if (!serialApi) {
     els.browserWarning.textContent = I18N[currentLang].unsupported;
@@ -431,14 +449,19 @@ async function connectUsb() {
   transport = new TransportClass(serialPort, true);
   esploader = new ESPLoaderClass({
     transport,
-    baudrate: 460800,
+    baudrate: 115200, // 460800 gera "invalid response" na gravacao com CP210x + esptool-js 0.4.5
     terminal: {
       clean: () => { els.logOutput.textContent = ''; },
       writeLine: (d) => log(d),
       write: (d) => { els.logOutput.textContent += d; },
     },
   });
-  const chip = await esploader.main();
+  const chip = await Promise.race([
+    esploader.main(),
+    new Promise((_, reject) => setTimeout(
+      () => reject(new Error('Timeout connecting (30s). Close other tabs/programs using the port, unplug and replug the board, hold BOOT while clicking Connect.')),
+      30000)),
+  ]);
   log(`Connected: ${chip}`);
   els.flashBtn.disabled = false;
   els.disconnectBtn.disabled = false;
@@ -469,10 +492,17 @@ async function flashFirmware() {
       binStr += String.fromCharCode(...buf.subarray(i, i + 0x8000));
     }
 
+    // Chip-erase do esptool-js 0.4.5 estoura o timeout ("invalid response") no ESP32 + CP210x.
+    // A imagem merged cobre 0x0..fim e ja sobrescreve NVS, otadata, phy_init, coredump e
+    // storage com 0xFF; o writeFlash apaga cada setor antes de gravar, entao o resultado
+    // equivale a uma instalacao limpa (Wi-Fi/senhas restaurados ao padrao de fabrica).
+    if (els.eraseFlash.checked) {
+      log('Full-image write will reset NVS/OTA/data partitions (factory defaults).');
+    }
     await esploader.writeFlash({
       fileArray: [{ data: binStr, address: 0x0 }],
       flashSize: 'keep',
-      eraseAll: els.eraseFlash.checked,
+      eraseAll: false,
       compress: true,
       reportProgress: (_idx, written, total) => {
         const pct = Math.round((written / total) * 100);
@@ -502,7 +532,10 @@ els.langSelect.addEventListener('change', (e) => applyI18n(e.target.value));
 els.themeToggle.addEventListener('click', toggleTheme);
 els.boardSelect.addEventListener('change', updateSelectedBoard);
 els.connectBtn.addEventListener('click', () => connectUsb().catch((e) => log(`Error: ${e.message}`)));
-els.flashBtn.addEventListener('click', () => flashFirmware().catch((e) => log(`Error: ${e.message}`)));
+els.flashBtn.addEventListener('click', () => flashFirmware().catch((e) => {
+  log(`Error: ${e.message}`);
+  log('Tip: click Disconnect, unplug/replug the board (hold BOOT while connecting) and try again.');
+}));
 els.disconnectBtn.addEventListener('click', () => disconnectUsb().catch((e) => log(`Error: ${e.message}`)));
 els.clearLogBtn.addEventListener('click', () => { els.logOutput.textContent = ''; });
 tabPairs.forEach((pair, idx) => pair.btn.addEventListener('click', () => selectTab(idx)));

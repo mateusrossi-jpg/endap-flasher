@@ -463,9 +463,47 @@ async function connectUsbInner() {
       30000)),
   ]);
   log(`Connected: ${chip}`);
+  autoSelectBoardForChip(chip);
   els.flashBtn.disabled = false;
   els.disconnectBtn.disabled = false;
   els.connectBtn.disabled = true;
+}
+
+function setWizardStep(step) {
+  const pills = [
+    document.getElementById('stepPill1'),
+    document.getElementById('stepPill2'),
+    document.getElementById('stepPill3'),
+  ];
+  pills.forEach((p, idx) => {
+    if (!p) return;
+    p.classList.toggle('done', idx + 1 < step);
+    p.classList.toggle('active', idx + 1 === step);
+  });
+}
+
+function autoSelectBoardForChip(chipName) {
+  const norm = String(chipName || '').toUpperCase();
+  let matchedIdx = -1;
+  for (let i = 0; i < boards.length; i++) {
+    const bc = String(boards[i].chip || 'ESP32').toUpperCase();
+    if (norm.startsWith(bc) || (bc === 'ESP32' && norm.startsWith('ESP32-D'))) {
+      matchedIdx = i;
+      break;
+    }
+  }
+  if (matchedIdx >= 0) {
+    els.boardSelect.value = String(matchedIdx);
+    updateSelectedBoard();
+  }
+  const b = getSelectedBoard();
+  const statusEl = document.getElementById('detectedStatus');
+  const titleEl = document.getElementById('detectedChipText');
+  const subEl = document.getElementById('detectedSubText');
+  if (statusEl) statusEl.classList.add('connected');
+  if (titleEl) titleEl.textContent = `✓ ${chipName} conectado`;
+  if (subEl && b) subEl.textContent = `${b.name || 'ESP32'} · ${b.version || ''}`;
+  setWizardStep(3);
 }
 
 async function flashFirmware() {
@@ -525,14 +563,37 @@ async function disconnectUsb() {
   els.connectBtn.disabled = false;
   els.flashBtn.disabled = true;
   els.disconnectBtn.disabled = true;
+  const statusEl = document.getElementById('detectedStatus');
+  const titleEl = document.getElementById('detectedChipText');
+  const subEl = document.getElementById('detectedSubText');
+  if (statusEl) statusEl.classList.remove('connected');
+  if (titleEl) titleEl.textContent = 'Conecte o ESP32 via USB para identificar a placa automaticamente';
+  if (subEl) subEl.textContent = 'A placa e o firmware serão selecionados automaticamente ao conectar.';
+  setWizardStep(1);
   log('Disconnected.');
+}
+
+const guideModal = document.getElementById('guideModal');
+const guideJumpBtn = document.getElementById('guideJumpBtn');
+const closeGuideBtn = document.getElementById('closeGuideBtn');
+if (guideJumpBtn && guideModal) {
+  guideJumpBtn.addEventListener('click', () => guideModal.showModal());
+}
+if (closeGuideBtn && guideModal) {
+  closeGuideBtn.addEventListener('click', () => guideModal.close());
+}
+
+function openConsoleOnError() {
+  const details = document.getElementById('consoleDetails');
+  if (details) details.open = true;
 }
 
 els.langSelect.addEventListener('change', (e) => applyI18n(e.target.value));
 els.themeToggle.addEventListener('click', toggleTheme);
 els.boardSelect.addEventListener('change', updateSelectedBoard);
-els.connectBtn.addEventListener('click', () => connectUsb().catch((e) => log(`Error: ${e.message}`)));
+els.connectBtn.addEventListener('click', () => connectUsb().catch((e) => { openConsoleOnError(); log(`Error: ${e.message}`); }));
 els.flashBtn.addEventListener('click', () => flashFirmware().catch((e) => {
+  openConsoleOnError();
   log(`Error: ${e.message}`);
   log('Tip: click Disconnect, unplug/replug the board (hold BOOT while connecting) and try again.');
 }));
